@@ -3,7 +3,7 @@ import { Component, computed, inject, input, OnInit, signal } from '@angular/cor
 import { FormArray, FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { STATUS_COMPRA } from '../../core/labels';
-import { Compra, Fornecedor, FornecedorProduto, Ingrediente, Page, StatusCompra } from '../../core/models';
+import { Compra, Fornecedor, FornecedorProduto, Page, StatusCompra } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { Modal } from '../../shared/modal';
 import { Paginacao } from '../../shared/paginacao';
@@ -81,15 +81,22 @@ type ItemCompraForm = FormGroup<{
               <input id="obs" class="form-control" formControlName="observacoes" maxlength="500" />
             </div>
           </div>
+          @if (!form.controls.fornecedorId.value) {
+            <div class="alert alert-light border text-center small mb-0"><i class="bi bi-truck me-1"></i>Selecione o fornecedor para ver os produtos que ele vende.</div>
+          } @else if (catalogo().length === 0) {
+            <div class="alert alert-warning small mb-0">Este fornecedor ainda não tem produtos no catálogo. Cadastre em <strong>Fornecedores → Catálogo</strong>.</div>
+          } @else {
           <table class="table table-sm align-middle">
-            <thead><tr><th>Ingrediente</th><th style="width:130px">Qtd (un. padrão)</th><th style="width:140px">Preço unit.</th><th class="text-end">Subtotal</th><th></th></tr></thead>
+            <thead><tr><th>Produto do fornecedor</th><th style="width:130px">Qtd (un. padrão)</th><th style="width:140px">Preço unit.</th><th class="text-end">Subtotal</th><th></th></tr></thead>
             <tbody formArrayName="itens">
               @for (g of itens.controls; track g; let i = $index) {
                 <tr [formGroupName]="i">
                   <td>
-                    <select class="form-select form-select-sm" formControlName="ingredienteId" (change)="precoSugerido(i)">
+                    <select class="form-select form-select-sm" formControlName="ingredienteId" (change)="precoSugerido(i, true)">
                       <option [ngValue]="null" disabled>Selecione</option>
-                      @for (ing of ingredientes(); track ing.id) { <option [ngValue]="ing.id">{{ ing.nome }} ({{ ing.unidadePadrao }}){{ noCatalogo(ing.id) ? ' ★' : '' }}</option> }
+                      @for (p of catalogo(); track p.id) {
+                        <option [ngValue]="p.ingredienteId">{{ p.ingredienteNome }} · {{ p.preco | currency: 'BRL' : 'symbol' : '1.2-4' }}/{{ p.unidadeVenda }} · {{ p.prazoEntregaDias }}d</option>
+                      }
                     </select>
                   </td>
                   <td><input type="number" min="0.001" step="any" class="form-control form-control-sm" formControlName="quantidade"
@@ -103,9 +110,13 @@ type ItemCompraForm = FormGroup<{
           </table>
           <div class="d-flex justify-content-between align-items-center">
             <button type="button" class="btn btn-sm btn-outline-primary" (click)="addItem()"><i class="bi bi-plus-lg"></i> Item</button>
-            <div>Total estimado: <strong>{{ totalForm() | currency }}</strong></div>
+            <div class="text-end">
+              <div>Total estimado: <strong>{{ totalForm() | currency }}</strong></div>
+              @if (prazoForm() !== null) { <div class="small text-body-secondary"><i class="bi bi-clock"></i> entrega em até {{ prazoForm() }} dia(s)</div> }
+            </div>
           </div>
-          <div class="form-text">★ = está no catálogo do fornecedor (preço preenchido automaticamente). Preço por unidade padrão do ingrediente.</div>
+          <div class="form-text">Só aparecem os produtos do catálogo deste fornecedor. Quantidade e preço na unidade padrão do ingrediente (o preço vem do catálogo e pode ser ajustado se você negociar outro valor).</div>
+          }
         </form>
         <div rodape>
           <button class="btn btn-light" (click)="editando.set(undefined)">Cancelar</button>
@@ -176,7 +187,6 @@ export class ComprasPage implements OnInit {
   protected readonly pagina = signal<Page<Compra> | null>(null);
   protected readonly fornecedores = signal<Fornecedor[]>([]);
   protected readonly fornecedoresAtivos = computed(() => this.fornecedores().filter((f) => f.status === 'ATIVO'));
-  protected readonly ingredientes = signal<Ingrediente[]>([]);
   protected readonly catalogo = signal<FornecedorProduto[]>([]);
   protected readonly editando = signal<Compra | null | undefined>(undefined);
   protected readonly detalhe = signal<Compra | null>(null);
@@ -208,12 +218,7 @@ export class ComprasPage implements OnInit {
 
   ngOnInit(): void {
     this.api.fornecedores({ size: 200, sort: 'razaoSocial' }).subscribe({ next: (p) => this.fornecedores.set(p.content) });
-    this.api.ingredientes({ status: 'ATIVO', size: 200, sort: 'nome' }).subscribe({
-      next: (p) => {
-        this.ingredientes.set(p.content);
-        if (this.novaParam()) this.novaComParametros();
-      },
-    });
+    if (this.novaParam()) this.novaComParametros();
     this.carregar(0);
   }
 
@@ -270,20 +275,37 @@ export class ComprasPage implements OnInit {
     this.itens.push(this.novoItem());
   }
 
+  /** Ao trocar o fornecedor, só ficam os itens que ele vende (com o preço dele). */
   fornecedorMudou(): void {
     const id = this.form.controls.fornecedorId.value;
     if (!id) return;
     this.api.catalogo(id).subscribe({
       next: (p) => {
         this.catalogo.set(p.content);
+        const vende = new Set(p.content.map((x) => x.ingredienteId));
+        let removidos = 0;
+        for (let i = this.itens.length - 1; i >= 0; i--) {
+          const ing = this.itens.at(i).controls.ingredienteId.value;
+          if (ing !== null && !vende.has(ing)) {
+            this.itens.removeAt(i);
+            removidos++;
+          }
+        }
+        if (removidos) this.toast.aviso(`${removidos} item(ns) removido(s): não são vendidos por este fornecedor.`);
+        if (this.itens.length === 0) this.itens.push(this.novoItem());
         this.itens.controls.forEach((_, i) => this.precoSugerido(i, true));
       },
     });
   }
 
-  noCatalogo(ingredienteId: number): boolean {
-    return this.catalogo().some((p) => p.ingredienteId === ingredienteId);
-  }
+  /** Maior prazo de entrega entre os itens escolhidos. */
+  protected readonly prazoForm = computed(() => {
+    this.versao();
+    const prazos = this.itens.controls
+      .map((g) => this.catalogo().find((p) => p.ingredienteId === g.controls.ingredienteId.value)?.prazoEntregaDias)
+      .filter((x): x is number => x !== undefined);
+    return prazos.length ? Math.max(...prazos) : null;
+  });
 
   precoSugerido(i: number, forcar = false): void {
     const g = this.itens.at(i);

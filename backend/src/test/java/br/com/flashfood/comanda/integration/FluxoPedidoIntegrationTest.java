@@ -91,12 +91,11 @@ class FluxoPedidoIntegrationTest {
         call(post("/api/pedidos"), cliente, "{\"itens\":[{\"pratoId\":6,\"quantidade\":50}]}")
                 .andExpect(status().isUnprocessableEntity());
 
-        // cozinheiro não confirma; gerente confirma → baixa automática (2 × 180 g de blend)
+        // cozinheiro confirma → baixa automática (2 × 180 g de blend)
         String coz = login("cozinheiro@email.com", "senha123");
         String ger = login("gerente@email.com", "senha123");
         BigDecimal antes = saldo(admin, 1);
-        call(patch("/api/admin/pedidos/" + id + "/status"), coz, "{\"status\":\"CONFIRMADO\"}").andExpect(status().isForbidden());
-        call(patch("/api/admin/pedidos/" + id + "/status"), ger, "{\"status\":\"CONFIRMADO\"}").andExpect(status().isOk());
+        call(patch("/api/admin/pedidos/" + id + "/status"), coz, "{\"status\":\"CONFIRMADO\"}").andExpect(status().isOk());
         assertThat(saldo(admin, 1)).isEqualByComparingTo(antes.subtract(new BigDecimal("360")));
 
         // pular etapa → 422; cozinheiro inicia preparo; depois disso só gerente/admin cancela (RN04)
@@ -115,5 +114,22 @@ class FluxoPedidoIntegrationTest {
                 .andReturn().getResponse().getContentAsString();
         assertThat(usuarios).doesNotContain("senha").doesNotContain("$2a$");
         call(get("/api/admin/usuarios"), ger, null).andExpect(status().isForbidden());
+
+        // gerente: opera estoque/fornecedores, mas cardápio, fichas e custos são do ADMIN (SRS §1.3)
+        call(get("/api/admin/pratos"), ger, null).andExpect(status().isForbidden());
+        call(get("/api/admin/categorias"), ger, null).andExpect(status().isForbidden());
+        call(get("/api/admin/ingredientes"), ger, null).andExpect(status().isOk());
+        call(put("/api/admin/ingredientes/1"), ger, "{\"nome\":\"Teste\",\"sku\":\"TST-1\",\"unidadePadrao\":\"G\","
+                + "\"estoqueMinimo\":1,\"custoUnitario\":1}").andExpect(status().isForbidden());
+        call(get("/api/admin/estoque/saldo"), ger, null).andExpect(status().isOk());
+        call(get("/api/admin/dashboard/resumo"), coz, null).andExpect(status().isForbidden());
+
+        // compra só aceita ingredientes do catálogo do fornecedor (açougue não vende tomate)
+        call(post("/api/admin/compras"), ger, "{\"fornecedorId\":1,\"itens\":[{\"ingredienteId\":5,\"quantidade\":1000}]}")
+                .andExpect(status().isUnprocessableEntity());
+        call(post("/api/admin/compras"), ger, "{\"fornecedorId\":1,\"itens\":[{\"ingredienteId\":1,\"quantidade\":1000}]}")
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.valorTotal").value(45.00));
+        call(get("/api/admin/cotacao/1"), ger, null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.ofertas[0].prazoEntregaDias").isNumber());
     }
 }

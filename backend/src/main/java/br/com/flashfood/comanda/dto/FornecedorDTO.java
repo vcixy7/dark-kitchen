@@ -43,12 +43,14 @@ public final class FornecedorDTO {
     public record ProdutoRequest(
             @NotNull Long ingredienteId,
             @NotNull @DecimalMin(value = "0.0001") @Digits(integer = 6, fraction = 4) BigDecimal preco,
-            @NotNull Unidade unidadeVenda) {
+            @NotNull Unidade unidadeVenda,
+            /** Opcional (padrão 2 dias). */
+            @Min(0) @Max(60) Integer prazoEntregaDias) {
     }
 
     public record ProdutoResponse(Long id, Long fornecedorId, String fornecedorNome, Long ingredienteId,
                                   String ingredienteNome, Unidade unidadePadrao, BigDecimal preco,
-                                  Unidade unidadeVenda, BigDecimal precoPorUnidadePadrao) {
+                                  Unidade unidadeVenda, BigDecimal precoPorUnidadePadrao, Integer prazoEntregaDias) {
     }
 
     public record CotacaoResponse(Long ingredienteId, String ingredienteNome, Unidade unidadePadrao,

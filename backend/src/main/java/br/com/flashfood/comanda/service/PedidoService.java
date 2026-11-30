@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 @Service
 public class PedidoService {
 
-    private static final Set<StatusPedido> COZINHEIRO_PODE_IR_PARA = EnumSet.of(StatusPedido.EM_PREPARO, StatusPedido.PRONTO);
+    private static final Set<StatusPedido> COZINHEIRO_PODE_IR_PARA = EnumSet.of(StatusPedido.CONFIRMADO, StatusPedido.EM_PREPARO, StatusPedido.PRONTO);
     private static final Set<StatusPedido> CLIENTE_PODE_CANCELAR = EnumSet.of(StatusPedido.RECEBIDO, StatusPedido.CONFIRMADO);
 
     private final PedidoRepository repository;
@@ -191,7 +191,7 @@ public class PedidoService {
                     + ". O próximo status permitido é " + p.getStatus().proximo() + ".");
         }
         if (atual.perfil() == Perfil.COZINHEIRO && !COZINHEIRO_PODE_IR_PARA.contains(novo)) {
-            throw new ForbiddenException("O cozinheiro só pode mover pedidos para EM_PREPARO e PRONTO.");
+            throw new ForbiddenException("O cozinheiro só pode mover pedidos para CONFIRMADO, EM_PREPARO e PRONTO. Saída para entrega e finalização são do gerente.");
         }
         if (novo == StatusPedido.CONFIRMADO) {
             estoqueService.baixarPorPedido(p);

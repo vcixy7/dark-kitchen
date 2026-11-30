@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/admin/ingredientes")
 @PreAuthorize("hasAnyRole('ADMIN','GERENTE')")
-@Tag(name = "Ingredientes", description = "RF-027 e histórico de preços (RF-026)")
+@Tag(name = "Ingredientes", description = "RF-027 (consulta: ADMIN/GERENTE · cadastro: ADMIN) e histórico de preços (RF-026)")
 public class IngredienteController {
 
     private final IngredienteService service;
@@ -44,17 +44,20 @@ public class IngredienteController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('ADMIN')")
     public IngredienteDTO.Response criar(@Valid @RequestBody IngredienteDTO.Request req) {
         return service.criar(req);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public IngredienteDTO.Response atualizar(@PathVariable Long id, @Valid @RequestBody IngredienteDTO.Request req) {
         return service.atualizar(id, req);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Desativa (exclusão lógica)")
     public void desativar(@PathVariable Long id) {
         service.desativar(id);

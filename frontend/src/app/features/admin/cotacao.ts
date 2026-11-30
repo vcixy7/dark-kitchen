@@ -33,17 +33,24 @@ const CORES = ['#e63946', '#ff6600', '#1d3557', '#2a9d8f', '#6f42c1', '#e9c46a']
             <div class="card-header">Fornecedores de {{ c.ingredienteNome }} (menor preço primeiro)</div>
             <div class="table-responsive">
               <table class="table align-middle mb-0">
-                <thead><tr><th>Fornecedor</th><th class="text-end">Preço</th><th class="text-end">por {{ c.unidadePadrao }}</th><th></th></tr></thead>
+                <thead><tr><th>Fornecedor</th><th class="text-end">Preço</th><th class="text-end">por {{ c.unidadePadrao }}</th><th class="text-center">Entrega</th><th></th></tr></thead>
                 <tbody>
                   @for (o of c.ofertas; track o.id; let first = $first) {
                     <tr [class.table-success]="first">
-                      <td>@if (first) { <i class="bi bi-trophy-fill text-warning me-1" title="Melhor preço"></i> }{{ o.fornecedorNome }}</td>
+                      <td>
+                        {{ o.fornecedorNome }}
+                        <div>
+                          @if (first) { <span class="badge text-bg-success me-1">mais barato</span> }
+                          @if (o.prazoEntregaDias === maisRapido() && c.ofertas.length > 1) { <span class="badge text-bg-info">mais rápido</span> }
+                        </div>
+                      </td>
                       <td class="text-end">{{ o.preco | currency: 'BRL' : 'symbol' : '1.2-4' }}/{{ o.unidadeVenda }}</td>
                       <td class="text-end fw-semibold">{{ o.precoPorUnidadePadrao | currency: 'BRL' : 'symbol' : '1.2-4' }}</td>
+                      <td class="text-center text-nowrap">{{ o.prazoEntregaDias }} dia(s)</td>
                       <td class="text-end"><button class="btn btn-sm btn-outline-primary" (click)="comprar(o)">Comprar</button></td>
                     </tr>
                   } @empty {
-                    <tr><td colspan="4" class="empty-state">Nenhum fornecedor vende este ingrediente. Cadastre no catálogo do fornecedor.</td></tr>
+                    <tr><td colspan="5" class="empty-state">Nenhum fornecedor vende este ingrediente. Cadastre no catálogo do fornecedor.</td></tr>
                   }
                 </tbody>
               </table>
@@ -83,6 +90,11 @@ export class CotacaoPage implements OnInit {
   protected readonly cotacao = signal<Cotacao | null>(null);
   protected readonly historico = signal<PrecoHistorico[]>([]);
   protected ingredienteId: number | null = null;
+
+  protected readonly maisRapido = computed(() => {
+    const o = this.cotacao()?.ofertas ?? [];
+    return o.length ? Math.min(...o.map((x) => x.prazoEntregaDias)) : null;
+  });
 
   protected readonly unidadeHistorico = computed(() => {
     const u = this.cotacao()?.unidadePadrao;

@@ -18,8 +18,8 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/admin/pratos")
-@PreAuthorize("hasAnyRole('ADMIN','GERENTE')")
-@Tag(name = "Pratos e fichas técnicas", description = "RF-010 a RF-014")
+@PreAuthorize("hasRole('ADMIN')")
+@Tag(name = "Pratos e fichas técnicas", description = "RF-010 a RF-014 (somente ADMIN — SRS §1.3)")
 public class PratoController {
 
     private final PratoService service;

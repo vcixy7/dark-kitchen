@@ -90,7 +90,7 @@ export class CozinhaPage implements OnInit, OnDestroy {
   private idsConhecidos = new Set<number>();
   private agora = signal(Date.now());
 
-  /** Cozinheiro vê só o que é dele (Confirmado → Em preparo → Pronto). */
+  /** Cozinheiro: Recebido → Confirmado → Em preparo → Pronto (saída para entrega é do gerente). */
   protected readonly colunas = computed(() =>
     this.auth.perfil() === 'COZINHEIRO' ? COLUNAS.filter((c) => c !== 'SAIU_ENTREGA') : COLUNAS,
   );
@@ -130,7 +130,7 @@ export class CozinhaPage implements OnInit, OnDestroy {
   proximo(s: StatusPedido): StatusPedido | null {
     const ordem: StatusPedido[] = [...COLUNAS, 'FINALIZADO'];
     const prox = ordem[ordem.indexOf(s) + 1] ?? null;
-    if (this.auth.perfil() === 'COZINHEIRO' && prox !== 'EM_PREPARO' && prox !== 'PRONTO') return null;
+    if (this.auth.perfil() === 'COZINHEIRO' && !['CONFIRMADO', 'EM_PREPARO', 'PRONTO'].includes(prox ?? '')) return null;
     return prox;
   }
 

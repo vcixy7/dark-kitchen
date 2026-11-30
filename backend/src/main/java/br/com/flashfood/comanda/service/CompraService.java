@@ -129,12 +129,13 @@ public class CompraService {
                 throw new BusinessException("Ingrediente repetido na compra (id " + ir.ingredienteId() + ").");
             }
             Ingrediente ing = ingredienteService.get(ir.ingredienteId());
-            BigDecimal preco = ir.precoUnitario() != null ? ir.precoUnitario()
-                    : fornecedorService.precoCatalogo(f.getId(), ing.getId());
-            if (preco == null) {
-                throw new BusinessException("Informe o preço de '" + ing.getNome()
-                        + "': ele não está no catálogo deste fornecedor.");
+            BigDecimal precoCatalogo = fornecedorService.precoCatalogo(f.getId(), ing.getId());
+            if (precoCatalogo == null) {
+                throw new BusinessException("'" + ing.getNome() + "' não é vendido por " + f.getRazaoSocial()
+                        + ". Cadastre no catálogo do fornecedor ou escolha outro fornecedor na cotação.");
             }
+            // preço do catálogo, ou um valor negociado informado pelo comprador
+            BigDecimal preco = ir.precoUnitario() != null ? ir.precoUnitario() : precoCatalogo;
             PedidoCompraItem item = new PedidoCompraItem();
             item.setPedidoCompra(c);
             item.setIngrediente(ing);

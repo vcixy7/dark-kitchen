@@ -34,4 +34,8 @@ public class FornecedorProduto {
     @Enumerated(EnumType.STRING)
     @Column(name = "unidade_venda", nullable = false, length = 4)
     private Unidade unidadeVenda;
+
+    /** Prazo de entrega em dias: permite comparar "mais barato" x "mais rápido" na cotação. */
+    @Column(name = "prazo_entrega_dias", nullable = false)
+    private Integer prazoEntregaDias = 2;
 }

@@ -302,6 +302,7 @@ export interface FornecedorProduto {
   preco: number;
   unidadeVenda: Unidade;
   precoPorUnidadePadrao: number;
+  prazoEntregaDias: number;
 }
 
 export interface Cotacao {

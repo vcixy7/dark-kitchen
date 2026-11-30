@@ -15,8 +15,8 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/admin/categorias")
-@PreAuthorize("hasAnyRole('ADMIN','GERENTE')")
-@Tag(name = "Categorias", description = "RF-009")
+@PreAuthorize("hasRole('ADMIN')")
+@Tag(name = "Categorias", description = "RF-009 (somente ADMIN: o cardápio é do dono — SRS §1.3)")
 public class CategoriaController {
 
     private final CategoriaService service;

@@ -179,13 +179,23 @@ Depois coloque `https://flashfood-5956a-4f1e8.web.app` em `CORS_ALLOWED_ORIGINS`
 
 ### Permissões por perfil
 
-| Área | ADMIN | GERENTE | COZINHEIRO | CLIENTE |
+Segue a tabela de perfis do SRS (§1.3): o **ADMIN** (dono) tem poder total. O **GERENTE** cuida da operação (pedidos, estoque, fornecedores e dashboard), mas não mexe em cardápio, custos nem usuários. O **COZINHEIRO** só toca o preparo.
+
+| Área | ADMIN (dono) | GERENTE | COZINHEIRO | CLIENTE |
 |---|:-:|:-:|:-:|:-:|
 | Cardápio público, carrinho, checkout, meus pedidos | | | | ✅ |
-| Cozinha e pedidos (avançar status) | ✅ | ✅ | ✅ (só EM_PREPARO e PRONTO) | |
-| Cancelar pedido após EM_PREPARO | ✅ | ✅ | | |
-| Pratos, fichas, categorias, estoque, fornecedores, compras, dashboard | ✅ | ✅ | | |
+| Cozinha: Recebido → Confirmado → Em preparo → Pronto | ✅ | ✅ | ✅ | |
+| Saiu para entrega / Finalizado | ✅ | ✅ | | |
+| Cancelar pedido antes de EM_PREPARO | ✅ | ✅ | ✅ | ✅ (o próprio) |
+| Cancelar pedido depois de EM_PREPARO (RN04) | ✅ | ✅ | | |
+| Dashboard | ✅ | ✅ | | |
+| Estoque (saldo, alertas, perdas, ajustes) | ✅ | ✅ | | |
+| Fornecedores, catálogo, cotação e compras | ✅ | ✅ | | |
+| Pratos, fichas técnicas, categorias | ✅ | | | |
+| Ingredientes: cadastro e custo | ✅ | só consulta | | |
 | Usuários | ✅ | | | |
+
+**Compras:** cada fornecedor só oferece os produtos do próprio catálogo, com preço e prazo de entrega dele. A cotação mostra lado a lado o fornecedor **mais barato** e o **mais rápido**.
 
 ## 🔒 Segurança
 

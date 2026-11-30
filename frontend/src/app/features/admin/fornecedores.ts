@@ -137,7 +137,11 @@ function mascaraCnpj(v: string): string {
               @for (u of unidadesNovo(); track u) { <option [value]="u">{{ u }}</option> }
             </select>
           </div>
-          <div class="col-4 col-md-3">
+          <div class="col-4 col-md-2">
+            <label class="form-label small mb-0" for="cprazo">Entrega (dias)</label>
+            <input id="cprazo" type="number" min="0" max="60" class="form-control form-control-sm" [(ngModel)]="novo.prazoEntregaDias" />
+          </div>
+          <div class="col-8 col-md-12 col-lg-3 ms-auto">
             <button class="btn btn-sm btn-primary w-100" [disabled]="!novo.ingredienteId || !(novo.preco > 0)" (click)="salvarProduto(f)">
               <i class="bi bi-plus-lg"></i> Adicionar / atualizar
             </button>
@@ -145,17 +149,18 @@ function mascaraCnpj(v: string): string {
         </div>
         <div class="table-responsive">
           <table class="table table-sm align-middle mb-0">
-            <thead><tr><th>Ingrediente</th><th class="text-end">Preço</th><th class="text-end">Equivale a</th><th></th></tr></thead>
+            <thead><tr><th>Ingrediente</th><th class="text-end">Preço</th><th class="text-end">Equivale a</th><th class="text-center">Entrega</th><th></th></tr></thead>
             <tbody>
               @for (p of catalogo(); track p.id) {
                 <tr>
                   <td>{{ p.ingredienteNome }}</td>
                   <td class="text-end">{{ p.preco | currency: 'BRL' : 'symbol' : '1.2-4' }} / {{ p.unidadeVenda }}</td>
                   <td class="text-end small text-body-secondary">{{ p.precoPorUnidadePadrao | currency: 'BRL' : 'symbol' : '1.2-4' }} / {{ p.unidadePadrao }}</td>
+                  <td class="text-center small">{{ p.prazoEntregaDias }} dia(s)</td>
                   <td class="text-end"><button class="btn btn-sm btn-light text-danger" (click)="removerProduto(f, p)" aria-label="Remover"><i class="bi bi-trash"></i></button></td>
                 </tr>
               } @empty {
-                <tr><td colspan="4" class="text-center text-body-secondary py-3">Nenhum ingrediente no catálogo.</td></tr>
+                <tr><td colspan="5" class="text-center text-body-secondary py-3">Nenhum ingrediente no catálogo.</td></tr>
               }
             </tbody>
           </table>
@@ -176,7 +181,7 @@ export class FornecedoresPage implements OnInit {
   protected readonly salvando = signal(false);
   protected busca = '';
   protected status: Status | null = null;
-  protected novo: { ingredienteId: number | null; preco: number; unidadeVenda: Unidade } = { ingredienteId: null, preco: 0, unidadeVenda: 'KG' };
+  protected novo: { ingredienteId: number | null; preco: number; unidadeVenda: Unidade; prazoEntregaDias: number } = { ingredienteId: null, preco: 0, unidadeVenda: 'KG', prazoEntregaDias: 2 };
 
   protected readonly form = this.fb.nonNullable.group({
     razaoSocial: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(160)]],
@@ -244,7 +249,7 @@ export class FornecedoresPage implements OnInit {
 
   abrirCatalogo(f: Fornecedor): void {
     this.catalogoDe.set(f);
-    this.novo = { ingredienteId: null, preco: 0, unidadeVenda: 'KG' };
+    this.novo = { ingredienteId: null, preco: 0, unidadeVenda: 'KG', prazoEntregaDias: 2 };
     this.carregarCatalogo(f.id);
   }
 
@@ -266,7 +271,7 @@ export class FornecedoresPage implements OnInit {
     this.api.salvarProduto(f.id, this.novo).subscribe({
       next: () => {
         this.toast.sucesso('Catálogo atualizado.');
-        this.novo = { ingredienteId: null, preco: 0, unidadeVenda: 'KG' };
+        this.novo = { ingredienteId: null, preco: 0, unidadeVenda: 'KG', prazoEntregaDias: 2 };
         this.carregarCatalogo(f.id);
       },
     });

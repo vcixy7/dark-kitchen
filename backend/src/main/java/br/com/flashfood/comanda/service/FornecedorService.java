@@ -106,6 +106,9 @@ public class FornecedorService {
                 || p.getUnidadeVenda() != req.unidadeVenda();
         p.setPreco(req.preco());
         p.setUnidadeVenda(req.unidadeVenda());
+        if (req.prazoEntregaDias() != null) {
+            p.setPrazoEntregaDias(req.prazoEntregaDias());
+        }
         produtoRepository.save(p);
         if (mudouPreco) {
             registrarHistorico(f, ing, precoPorUnidadePadrao(p), "CATALOGO");
@@ -129,7 +132,8 @@ public class FornecedorService {
         List<FornecedorDTO.ProdutoResponse> ofertas = produtoRepository.findByIngredienteId(ingredienteId).stream()
                 .filter(p -> p.getFornecedor().getStatus() == Status.ATIVO)
                 .map(p -> toProduto(p, p.getFornecedor()))
-                .sorted(Comparator.comparing(FornecedorDTO.ProdutoResponse::precoPorUnidadePadrao))
+                .sorted(Comparator.comparing(FornecedorDTO.ProdutoResponse::precoPorUnidadePadrao)
+                        .thenComparing(FornecedorDTO.ProdutoResponse::prazoEntregaDias))
                 .toList();
         return new FornecedorDTO.CotacaoResponse(ing.getId(), ing.getNome(), ing.getUnidadePadrao(),
                 ing.getCustoUnitario(), ofertas);
@@ -188,7 +192,7 @@ public class FornecedorService {
         Ingrediente ing = p.getIngrediente();
         return new FornecedorDTO.ProdutoResponse(p.getId(), f.getId(), f.getRazaoSocial(), ing.getId(), ing.getNome(),
                 ing.getUnidadePadrao(), p.getPreco(), p.getUnidadeVenda(),
-                precoPorUnidadePadrao(p).setScale(4, RoundingMode.HALF_UP));
+                precoPorUnidadePadrao(p).setScale(4, RoundingMode.HALF_UP), p.getPrazoEntregaDias());
     }
 
     private void aplicar(Fornecedor f, FornecedorDTO.Request req, String cnpj) {
