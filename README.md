@@ -134,6 +134,22 @@ Roda os testes unitários (custo/food cost com o exemplo do SRS, CNPJ). Com `SPR
 
 3. Health check: `/actuator/health`. Teste em `https://SEU-SERVICO.onrender.com/swagger-ui.html`.
 
+### Front-end: Firebase Hosting (alternativa à Vercel)
+
+O site Angular é estático e pode ficar no Firebase Hosting do projeto `flashfood-5956a-4f1e8` (já configurado em `frontend/firebase.json`). A API e o banco continuam no Render/Neon: o Firebase não roda Spring Boot nem PostgreSQL no plano gratuito.
+
+```bash
+cd frontend
+npm install
+npm install -g firebase-tools
+firebase login
+# edite src/environments/environment.prod.ts com a URL da API (…onrender.com/api)
+npx ng build --configuration production
+firebase deploy --only hosting
+```
+
+Depois coloque `https://flashfood-5956a-4f1e8.web.app` em `CORS_ALLOWED_ORIGINS` na API.
+
 ### Front-end: Vercel (ou Netlify)
 
 1. Importe o repositório com **Root Directory = `frontend`** (o `vercel.json`/`netlify.toml` já configura build, saída e rotas SPA).
