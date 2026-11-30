@@ -8,10 +8,11 @@ Sistema de pedidos para a **Dark Kitchen FlashFood**: o cliente vê o cardápio,
 
 | Camada | URL |
 |---|---|
-| Front-end (Angular · Vercel) | `https://SEU-PROJETO.vercel.app` ← preencher após o deploy |
+| Front-end (Angular · Vercel) | https://dark-kitchen-two.vercel.app |
 | Back-end (Spring Boot · Render) | https://flashfood-api.onrender.com |
 | Swagger | https://flashfood-api.onrender.com/swagger-ui.html |
-| Banco | PostgreSQL gerenciado (Neon ou Render) |
+| Banco | PostgreSQL gerenciado no Neon (região São Paulo) |
+| Repositório | https://github.com/vcixy7/dark-kitchen |
 
 > Planos gratuitos hibernam: abra a URL da API ~1 minuto antes de usar/gravar o vídeo.
 
