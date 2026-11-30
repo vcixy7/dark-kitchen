@@ -43,6 +43,12 @@ import { Modal } from '../../shared/modal';
         </div>
       </div>
 
+      @if (acordando()) {
+        <div class="alert alert-warning d-flex align-items-center gap-2">
+          <span class="spinner-border spinner-border-sm"></span>
+          Conectando ao servidor... na primeira visita do dia isso pode levar até 1 minuto.
+        </div>
+      }
       @if (carregando()) {
         <div class="row g-3">
           @for (i of [1, 2, 3, 4, 5, 6]; track i) {
@@ -148,6 +154,8 @@ export class CardapioPage implements OnInit {
   protected readonly categoriaId = signal<number | null>(null);
   protected readonly busca = signal('');
   protected readonly carregando = signal(true);
+  protected readonly acordando = signal(false);
+  private tentativas = 0;
   protected readonly erro = signal(false);
   protected readonly selecionado = signal<CardapioItem | null>(null);
   protected readonly qtd = signal(1);
@@ -165,19 +173,35 @@ export class CardapioPage implements OnInit {
   });
 
   ngOnInit(): void {
-    this.api.categoriasPublicas().subscribe({ next: (p) => this.categorias.set(p.content) });
     this.carregar();
   }
 
+  private carregarCategorias(): void {
+    this.api.categoriasPublicas().subscribe({ next: (p) => this.categorias.set(p.content) });
+  }
+
   carregar(): void {
+    // se a API estava "acordando" (plano gratuito), as categorias podem ter falhado: tenta de novo
+    if (this.categorias().length === 0) this.carregarCategorias();
     this.carregando.set(true);
     this.erro.set(false);
     this.api.cardapio({ categoriaId: this.categoriaId(), busca: this.busca() }).subscribe({
       next: (p) => {
         this.pratos.set(p.content);
         this.carregando.set(false);
+        this.acordando.set(false);
+        this.tentativas = 0;
       },
       error: () => {
+        // plano gratuito do Render hiberna: tenta de novo algumas vezes antes de mostrar erro
+        if (this.tentativas < 8) {
+          this.tentativas++;
+          this.acordando.set(true);
+          setTimeout(() => this.carregar(), 8000);
+          return;
+        }
+        this.tentativas = 0;
+        this.acordando.set(false);
         this.erro.set(true);
         this.carregando.set(false);
       },

@@ -8,7 +8,7 @@ import { CarrinhoService } from '../../core/carrinho.service';
 import { FormaPagamento } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 
-/** RF-006: resumo + endereço + "Confirmar Pedido" (pagamento simulado). */
+/** RF-006: resumo + endereço + "Confirmar Pedido" (pagamento simulado no back-end: o pedido nasce pago). */
 @Component({
   selector: 'app-checkout',
   imports: [CurrencyPipe, ReactiveFormsModule, RouterLink],
@@ -34,15 +34,12 @@ import { ToastService } from '../../core/toast.service';
             </div>
 
             <div class="card mb-3">
-              <div class="card-header"><i class="bi bi-credit-card me-2"></i>Pagamento <span class="badge text-bg-light ms-1">simulado</span></div>
+              <div class="card-header"><i class="bi bi-credit-card me-2"></i>Forma de pagamento</div>
               <div class="card-body d-flex flex-wrap gap-2">
                 @for (f of formas; track f.valor) {
                   <input type="radio" class="btn-check" formControlName="formaPagamento" [value]="f.valor" [id]="'fp-' + f.valor" />
                   <label class="btn btn-outline-primary" [for]="'fp-' + f.valor"><i class="bi {{ f.icone }} me-1"></i>{{ f.label }}</label>
                 }
-                <p class="small text-body-secondary w-100 mb-0 mt-2">
-                  Nenhuma cobrança real é feita: o pedido é registrado como pago.
-                </p>
               </div>
             </div>
 

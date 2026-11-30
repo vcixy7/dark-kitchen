@@ -71,7 +71,7 @@ import { CarrinhoService } from '../../core/carrinho.service';
     <footer class="border-top py-4 bg-white">
       <div class="container d-flex flex-wrap gap-2 justify-content-between small text-body-secondary">
         <span><i class="bi bi-lightning-charge-fill text-primary"></i> FlashFood Dark Kitchen · delivery apenas</span>
-        <span>Pagamento simulado · Comanda Digital</span>
+        <span>Comanda Digital</span>
       </div>
     </footer>
   `,

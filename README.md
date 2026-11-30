@@ -24,6 +24,8 @@ Sistema de pedidos para a **Dark Kitchen FlashFood**: o cliente vê o cardápio,
 | COZINHEIRO | `cozinheiro@email.com` | `senha123` |
 | CLIENTE | `cliente@email.com` | `senha123` |
 
+Na tela de login, escolha o perfil em **Acessar como** e clique em **Usar conta de demonstração**.
+
 ⚠️ São contas públicas de demonstração exigidas pelo SRS. Em uso real, troque as senhas em **Minha conta** / **Usuários**.
 
 ---
@@ -34,7 +36,7 @@ Sistema de pedidos para a **Dark Kitchen FlashFood**: o cliente vê o cardápio,
 |---|---|
 | Back-end | Java 17 · Spring Boot 3.5 · Spring Data JPA/Hibernate · Spring Security + JWT (jjwt) · Bean Validation · Flyway · SpringDoc OpenAPI · Maven |
 | Front-end | Angular 21 (standalone + signals) · TypeScript · Reactive Forms (FormArray na ficha técnica) · Bootstrap 5 + Bootstrap Icons · Chart.js (ng2-charts) |
-| Banco | PostgreSQL 15+ (Flyway `V1__create_tables.sql`, `V2__seed_data.sql`) |
+| Banco | PostgreSQL 15+ (Flyway `V1__create_tables.sql`, `V2__seed_data.sql`, `V3__cardapio_ampliado.sql`: 10 categorias e 35 pratos com ficha técnica) |
 | Deploy | Render (API, via Docker) · Vercel ou Netlify (front) · Neon/Render (Postgres) |
 
 ```

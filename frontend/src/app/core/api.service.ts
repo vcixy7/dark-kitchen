@@ -30,7 +30,7 @@ import {
   Usuario,
   VendaDia,
 } from './models';
-import { SEM_LOADING } from './interceptors';
+import { SEM_LOADING, SILENCIAR_ERRO } from './interceptors';
 
 type Params = Record<string, string | number | boolean | null | undefined | (string | number)[]>;
 
@@ -53,20 +53,23 @@ export class ApiService {
   private readonly http = inject(HttpClient);
   private readonly base = environment.apiUrl;
 
-  private get<T>(url: string, params?: Params, silencioso = false): Observable<T> {
-    const context = silencioso ? new HttpContext().set(SEM_LOADING, true) : undefined;
+  private get<T>(url: string, params?: Params, silencioso = false, semToast = false): Observable<T> {
+    let context = new HttpContext();
+    if (silencioso) context = context.set(SEM_LOADING, true);
+    if (semToast) context = context.set(SILENCIAR_ERRO, true);
     return this.http.get<T>(`${this.base}${url}`, { params: toParams(params), context });
   }
 
   // ------------------------------------------------------------ público
   cardapio(params: { categoriaId?: number | null; busca?: string; page?: number; size?: number }) {
-    return this.get<Page<CardapioItem>>('/cardapio', { size: 100, ...params });
+    // sem toast: a própria tela trata a falha (ex.: servidor gratuito acordando) e tenta de novo
+    return this.get<Page<CardapioItem>>('/cardapio', { size: 100, ...params }, false, true);
   }
   cardapioDetalhe(id: number) {
     return this.get<CardapioItem>(`/cardapio/${id}`);
   }
   categoriasPublicas() {
-    return this.get<Page<Categoria>>('/categorias', { size: 100 });
+    return this.get<Page<Categoria>>('/categorias', { size: 100 }, false, true);
   }
 
   // ------------------------------------------------------------ cliente
