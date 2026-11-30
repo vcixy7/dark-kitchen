@@ -28,7 +28,7 @@ public class AuthController {
     @SecurityRequirements
     @Operation(summary = "Login (todos os perfis). Retorna JWT com o perfil no payload.")
     public AuthDTO.TokenResponse login(@Valid @RequestBody AuthDTO.LoginRequest req, HttpServletRequest http) {
-        return service.login(req, http.getRemoteAddr());
+        return service.login(req, br.com.flashfood.comanda.security.ClientIp.of(http));
     }
 
     @PostMapping("/register")

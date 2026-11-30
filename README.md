@@ -9,8 +9,8 @@ Sistema de pedidos para a **Dark Kitchen FlashFood**: o cliente vê o cardápio,
 | Camada | URL |
 |---|---|
 | Front-end (Angular · Vercel) | `https://SEU-PROJETO.vercel.app` ← preencher após o deploy |
-| Back-end (Spring Boot · Render) | `https://SEU-SERVICO.onrender.com` ← preencher após o deploy |
-| Swagger | `https://SEU-SERVICO.onrender.com/swagger-ui.html` |
+| Back-end (Spring Boot · Render) | https://flashfood-api.onrender.com |
+| Swagger | https://flashfood-api.onrender.com/swagger-ui.html |
 | Banco | PostgreSQL gerenciado (Neon ou Render) |
 
 > Planos gratuitos hibernam: abra a URL da API ~1 minuto antes de usar/gravar o vídeo.
@@ -133,6 +133,8 @@ Roda os testes unitários (custo/food cost com o exemplo do SRS, CNPJ). Com `SPR
 | `JWT_SECRET` | 32+ caracteres aleatórios (`openssl rand -base64 48`); o blueprint gera sozinho |
 | `CORS_ALLOWED_ORIGINS` | `https://SEU-PROJETO.vercel.app,http://localhost:4200` |
 | `APP_TIMEZONE` | `America/Sao_Paulo` |
+| `APP_AUTO_FINALIZAR_MINUTOS` | opcional, padrão `60`: pedidos em "Saiu para entrega" há mais tempo que isso são finalizados pelo sistema (`0` desliga) |
+| `RATE_LIMIT_GENERAL` / `RATE_LIMIT_AUTH` / `RATE_LIMIT_ORDERS` | opcionais, padrão `300` / `20` / `10` requisições por minuto por IP |
 
 3. Health check: `/actuator/health`. Teste em `https://SEU-SERVICO.onrender.com/swagger-ui.html`.
 
@@ -197,6 +199,12 @@ Segue a tabela de perfis do SRS (§1.3): o **ADMIN** (dono) tem poder total. O *
 
 **Compras:** cada fornecedor só oferece os produtos do próprio catálogo, com preço e prazo de entrega dele. A cotação mostra lado a lado o fornecedor **mais barato** e o **mais rápido**.
 
+## 🚚 Ciclo do pedido
+
+O sistema é de **delivery** (Dark Kitchen sem salão, SRS §1.1): não existe "consumir no local".
+`RECEBIDO → CONFIRMADO → EM_PREPARO → PRONTO → SAIU_ENTREGA → FINALIZADO` (ou `CANCELADO`).
+**FINALIZADO** significa entregue ao cliente. O gerente pode marcar manualmente, ou o sistema finaliza sozinho depois de `APP_AUTO_FINALIZAR_MINUTOS` em "Saiu para entrega" (SRS §8.2, passo 6: "automático ou manual").
+
 ## 🔒 Segurança
 
 - Senhas com **BCrypt**; nenhuma resposta contém senha ou hash (DTOs em todas as respostas).
@@ -204,9 +212,11 @@ Segue a tabela de perfis do SRS (§1.3): o **ADMIN** (dono) tem poder total. O *
 - **RBAC em duas camadas**: regras por URL no `SecurityConfig` e `@PreAuthorize` em cada controller; guards no Angular.
 - **IDOR**: o cliente só acessa os próprios pedidos (pedido de outra pessoa responde 404).
 - **Preços nunca vêm do cliente**: o valor do pedido é calculado no servidor.
-- **Força bruta**: depois de 5 logins errados (IP + e-mail) em 15 minutos, a API responde 429. O tempo de resposta é o mesmo para e-mail inexistente, o que evita descobrir contas.
+- **Força bruta**: depois de 5 logins errados do mesmo IP para um e-mail, ou de 10 erros na mesma conta vindos de qualquer IP, a API responde 429 por 15 minutos. O tempo de resposta é o mesmo para e-mail inexistente, o que evita descobrir contas.
+- **Rate limit por IP** (janela de 1 minuto): 300 requisições no geral, 20 em login/cadastro e 10 pedidos novos. O excesso recebe 429 com o cabeçalho `Retry-After`.
 - **CORS** restrito aos domínios configurados, sessão stateless e headers de segurança (HSTS, X-Frame-Options, nosniff, Referrer-Policy) na API e no front.
-- **Concorrência de estoque**: os ingredientes ficam travados (`PESSIMISTIC_WRITE`) durante a baixa, então duas confirmações simultâneas não deixam o estoque negativo.
+- **Concorrência de estoque**: os ingredientes ficam travados (`PESSIMISTIC_WRITE`) durante a baixa. No teste, 20 confirmações simultâneas disputando 5 unidades resultaram em exatamente 5 aceitas e 15 recusadas (422), e o estoque nunca ficou negativo.
+- **RLS (Row Level Security)**: não é necessário. O banco só é acessado pela API, com um único usuário de banco; o isolamento por usuário é feito no back-end (RBAC + verificação de dono do pedido), e o banco não fica exposto ao navegador como no Supabase/Firebase.
 - Erros padronizados pelo `@RestControllerAdvice`, sem stack trace; validações com Bean Validation e mensagens em pt-BR.
 - `ddl-auto=validate` (o schema é só do Flyway) e paginação com tamanho máximo em todas as listagens.
 - O front aceita só `returnUrl` interno (sem open redirect) e sanitiza o carrinho lido do `localStorage`.

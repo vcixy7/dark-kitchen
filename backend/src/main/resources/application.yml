@@ -51,6 +51,13 @@ app:
     issuer: flashfood-comanda-digital
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    auth-per-minute: ${RATE_LIMIT_AUTH:20}
+    orders-per-minute: ${RATE_LIMIT_ORDERS:10}
+    general-per-minute: ${RATE_LIMIT_GENERAL:300}
+  pedidos:
+    auto-finalizar-minutos: ${APP_AUTO_FINALIZAR_MINUTOS:60}
 
 springdoc:
   swagger-ui:

@@ -216,6 +216,21 @@ public class PedidoService {
         return toResponse(p, atual);
     }
 
+    /**
+     * Fluxo 8.2, passo 6: "Sistema (automático ou manual) → FINALIZADO". Pedidos em SAIU_ENTREGA há mais de
+     * N minutos são finalizados pelo sistema. Retorna quantos foram finalizados.
+     */
+    @Transactional
+    public int finalizarEntregasAntigas(int minutos) {
+        List<Pedido> antigos = repository.findTop100ByStatusAndUpdatedAtBefore(StatusPedido.SAIU_ENTREGA,
+                java.time.LocalDateTime.now().minusMinutes(minutos));
+        for (Pedido p : antigos) {
+            p.setStatus(StatusPedido.FINALIZADO);
+            registrarHistorico(p, StatusPedido.FINALIZADO, null);
+        }
+        return antigos.size();
+    }
+
     // ================================================================== helpers
 
     private void cancelarInterno(Pedido p, String motivo, UsuarioAutenticado atual) {
@@ -280,7 +295,9 @@ public class PedidoService {
     private List<PedidoDTO.HistoricoResponse> historico(Pedido p, boolean comResponsavel) {
         return p.getHistorico().stream()
                 .map(h -> new PedidoDTO.HistoricoResponse(h.getStatus(), h.getCreatedAt(),
-                        comResponsavel && h.getUsuario() != null ? h.getUsuario().getNome() : null))
+                        !comResponsavel ? null
+                                : h.getUsuario() != null ? h.getUsuario().getNome()
+                                : h.getStatus() == StatusPedido.FINALIZADO ? "Sistema (automático)" : null))
                 .toList();
     }
 

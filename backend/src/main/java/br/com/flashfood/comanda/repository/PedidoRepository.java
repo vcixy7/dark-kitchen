@@ -20,6 +20,9 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long>, JpaSpecif
     @EntityGraph(attributePaths = "cliente")
     Page<Pedido> findByClienteId(Long clienteId, Pageable pageable);
 
+    /** Pedidos que saíram para entrega há mais tempo que o limite (finalização automática). */
+    List<Pedido> findTop100ByStatusAndUpdatedAtBefore(StatusPedido status, LocalDateTime limite);
+
     // ------------------------- Dashboard (RF-034 a RF-037) -------------------------
 
     @Query("""

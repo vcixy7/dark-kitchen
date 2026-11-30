@@ -8,13 +8,17 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Proteção simples contra força bruta no login: após N falhas para a mesma
- * combinação IP+e-mail dentro da janela, bloqueia novas tentativas temporariamente.
+ * Proteção contra força bruta no login, em duas camadas (janela de 15 min):
+ * <ul>
+ *   <li>IP + e-mail: 5 falhas bloqueiam aquela origem;</li>
+ *   <li>só o e-mail: 10 falhas bloqueiam a conta, mesmo que o atacante troque de IP.</li>
+ * </ul>
  */
 @Service
 public class LoginAttemptService {
 
     private static final int MAX_FALHAS = 5;
+    private static final int MAX_FALHAS_POR_CONTA = 10;
     private static final Duration JANELA = Duration.ofMinutes(15);
     private static final int MAX_CHAVES = 50_000;
 
@@ -23,7 +27,21 @@ public class LoginAttemptService {
 
     private final Map<String, Tentativas> cache = new ConcurrentHashMap<>();
 
-    public boolean bloqueado(String chave) {
+    public boolean bloqueado(String ip, String email) {
+        return excedeu(ip + "|" + email, MAX_FALHAS) || excedeu("conta|" + email, MAX_FALHAS_POR_CONTA);
+    }
+
+    public void falhou(String ip, String email) {
+        registrar(ip + "|" + email);
+        registrar("conta|" + email);
+    }
+
+    public void sucesso(String ip, String email) {
+        cache.remove(ip + "|" + email);
+        cache.remove("conta|" + email);
+    }
+
+    private boolean excedeu(String chave, int max) {
         Tentativas t = cache.get(chave);
         if (t == null) {
             return false;
@@ -32,10 +50,10 @@ public class LoginAttemptService {
             cache.remove(chave);
             return false;
         }
-        return t.falhas() >= MAX_FALHAS;
+        return t.falhas() >= max;
     }
 
-    public void falhou(String chave) {
+    private void registrar(String chave) {
         if (cache.size() > MAX_CHAVES) {
             limparExpirados();
         }
@@ -46,10 +64,6 @@ public class LoginAttemptService {
             }
             return new Tentativas(t.falhas() + 1, t.inicio());
         });
-    }
-
-    public void sucesso(String chave) {
-        cache.remove(chave);
     }
 
     private void limparExpirados() {

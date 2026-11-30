@@ -48,8 +48,7 @@ public class AuthService {
     @Transactional(readOnly = true)
     public AuthDTO.TokenResponse login(AuthDTO.LoginRequest req, String ip) {
         String email = normalizarEmail(req.email());
-        String chave = ip + "|" + email;
-        if (loginAttempts.bloqueado(chave)) {
+        if (loginAttempts.bloqueado(ip, email)) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS,
                     "Muitas tentativas de login. Aguarde alguns minutos e tente novamente.");
         }
@@ -59,13 +58,13 @@ public class AuthService {
         boolean senhaOk = passwordEncoder.matches(req.senha(), hash);
 
         if (usuario == null || !senhaOk) {
-            loginAttempts.falhou(chave);
+            loginAttempts.falhou(ip, email);
             throw new BadCredentialsException("credenciais inválidas");
         }
         if (usuario.getStatus() != Status.ATIVO) {
             throw new DisabledException("usuário inativo");
         }
-        loginAttempts.sucesso(chave);
+        loginAttempts.sucesso(ip, email);
         return token(usuario);
     }
 
