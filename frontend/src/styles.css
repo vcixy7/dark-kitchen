@@ -1,0 +1,108 @@
+/* ===================================================================
+   FlashFood · Comanda Digital — tema global (Bootstrap 5 + identidade FlashFood)
+   =================================================================== */
+:root {
+  --ff-red: #e63946;
+  --ff-red-dark: #c92c38;
+  --ff-red-soft: #fdf4f5;
+  --ff-orange: #ff6600;
+  --ff-ink: #1d1d1f;
+  --ff-muted: #6e6e73;
+  --ff-border: #e5e5e7;
+  --ff-bg: #f7f7f9;
+  --ff-sidebar: #1c1c1e;
+  --ff-radius: 14px;
+
+  --bs-primary: var(--ff-red);
+  --bs-primary-rgb: 230, 57, 70;
+  --bs-link-color: var(--ff-red);
+  --bs-link-hover-color: var(--ff-red-dark);
+  --bs-link-color-rgb: 230, 57, 70;
+  --bs-body-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --bs-body-color: var(--ff-ink);
+  --bs-body-bg: var(--ff-bg);
+  --bs-border-radius: 10px;
+  --bs-border-radius-lg: var(--ff-radius);
+}
+
+body {
+  background: var(--ff-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--ff-red);
+  --bs-btn-border-color: var(--ff-red);
+  --bs-btn-hover-bg: var(--ff-red-dark);
+  --bs-btn-hover-border-color: var(--ff-red-dark);
+  --bs-btn-active-bg: var(--ff-red-dark);
+  --bs-btn-active-border-color: var(--ff-red-dark);
+  --bs-btn-disabled-bg: var(--ff-red);
+  --bs-btn-disabled-border-color: var(--ff-red);
+  font-weight: 600;
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--ff-red);
+  --bs-btn-border-color: var(--ff-red);
+  --bs-btn-hover-bg: var(--ff-red);
+  --bs-btn-hover-border-color: var(--ff-red);
+  --bs-btn-active-bg: var(--ff-red-dark);
+  --bs-btn-active-border-color: var(--ff-red-dark);
+}
+.text-primary { color: var(--ff-red) !important; }
+.bg-primary, .text-bg-primary { background-color: var(--ff-red) !important; color: #fff !important; }
+.text-bg-purple { background-color: #6f42c1 !important; color: #fff !important; }
+.form-control:focus, .form-select:focus {
+  border-color: rgba(230, 57, 70, 0.55);
+  box-shadow: 0 0 0 0.2rem rgba(230, 57, 70, 0.15);
+}
+.form-check-input:checked { background-color: var(--ff-red); border-color: var(--ff-red); }
+.page-link { color: var(--ff-red); }
+.active > .page-link, .page-link.active { background-color: var(--ff-red); border-color: var(--ff-red); }
+.nav-pills .nav-link.active { background-color: var(--ff-red); }
+.nav-pills .nav-link { color: var(--ff-ink); }
+
+.card { border: 1px solid var(--ff-border); border-radius: var(--ff-radius); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.03); }
+.card-header { background: transparent; border-bottom-color: var(--ff-border); font-weight: 600; }
+.table > :not(caption) > * > * { padding: 0.65rem 0.75rem; }
+.table thead th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ff-muted); font-weight: 600; }
+.table-hover tbody tr { cursor: default; }
+
+.page-title { font-weight: 700; font-size: 1.5rem; margin: 0; }
+.page-subtitle { color: var(--ff-muted); font-size: 0.9rem; }
+.empty-state { text-align: center; padding: 3rem 1rem; color: var(--ff-muted); }
+.empty-state i { font-size: 2.5rem; display: block; margin-bottom: 0.5rem; opacity: 0.6; }
+
+.status-badge { font-weight: 600; letter-spacing: 0.01em; }
+.fc-verde { background: #d1f4e0; color: #0f6b3a; }
+.fc-amarelo { background: #fff1c2; color: #8a6100; }
+.fc-vermelho { background: #ffd9dc; color: #a4161a; }
+
+/* Barra de progresso global */
+.ff-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 3000; overflow: hidden; background: transparent; }
+.ff-progress::after {
+  content: ''; position: absolute; inset: 0; width: 40%;
+  background: linear-gradient(90deg, transparent, var(--ff-red), transparent);
+  animation: ff-progress 1s ease-in-out infinite;
+}
+@keyframes ff-progress { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+
+/* Toasts */
+.toast-container { z-index: 4000; top: 52px !important; max-width: min(420px, calc(100vw - 1rem)); }
+.ff-toast { border: 0; border-left: 4px solid; border-radius: 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12); width: 100%; }
+.ff-toast-sucesso { border-left-color: #198754; }
+.ff-toast-erro { border-left-color: #dc3545; }
+.ff-toast-aviso { border-left-color: #ffc107; }
+.ff-toast-info { border-left-color: #0dcaf0; }
+
+/* Modais leves */
+.modal-backdrop.show { opacity: 0.45; }
+.modal { overflow-y: auto; }
+
+/* Inputs numéricos compactos em tabelas */
+.input-num { max-width: 120px; }
+.w-qtd { width: 120px; }
+
+@media (max-width: 575.98px) {
+  .page-title { font-size: 1.25rem; }
+}

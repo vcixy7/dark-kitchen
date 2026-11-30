@@ -1,0 +1,167 @@
+erDiagram
+    usuario ||--o{ pedido : "faz (cliente)"
+    usuario ||--o{ pedido_compra : "cria"
+    usuario ||--o{ estoque_movimentacao : "registra"
+    usuario ||--o{ pedido_status_historico : "altera"
+    categoria ||--o{ prato : "agrupa"
+    prato ||--|| ficha_tecnica : "tem"
+    ficha_tecnica ||--|{ ficha_tecnica_item : "contém"
+    ingrediente ||--o{ ficha_tecnica_item : "usado em"
+    pedido ||--|{ pedido_item : "contém"
+    prato ||--o{ pedido_item : "vendido em"
+    pedido ||--o{ pedido_status_historico : "timeline"
+    pedido ||--o{ estoque_movimentacao : "baixa / estorno"
+    fornecedor ||--o{ fornecedor_produto : "catálogo"
+    ingrediente ||--o{ fornecedor_produto : "vendido por"
+    fornecedor ||--o{ preco_historico : "preços"
+    ingrediente ||--o{ preco_historico : "evolução"
+    fornecedor ||--o{ pedido_compra : "recebe"
+    pedido_compra ||--|{ pedido_compra_item : "contém"
+    ingrediente ||--o{ pedido_compra_item : "comprado"
+    pedido_compra ||--o{ estoque_movimentacao : "entrada"
+    ingrediente ||--o{ estoque_movimentacao : "movimenta"
+
+    usuario {
+        BIGINT id PK
+        VARCHAR nome
+        VARCHAR email UK
+        VARCHAR senha_hash
+        VARCHAR perfil "ADMIN|GERENTE|COZINHEIRO|CLIENTE"
+        VARCHAR telefone
+        VARCHAR endereco
+        VARCHAR status
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+    categoria {
+        BIGINT id PK
+        VARCHAR nome
+        VARCHAR descricao
+        INT ordem
+        VARCHAR status
+        TIMESTAMP created_at
+    }
+    prato {
+        BIGINT id PK
+        BIGINT categoria_id FK
+        VARCHAR nome
+        TEXT descricao
+        VARCHAR foto_url
+        DECIMAL preco_venda
+        INT tempo_preparo_min
+        VARCHAR status "ATIVO|INATIVO|PAUSADO"
+        TIMESTAMP created_at
+    }
+    ingrediente {
+        BIGINT id PK
+        VARCHAR nome
+        VARCHAR sku UK
+        VARCHAR unidade_padrao "G|ML|UN|KG|L"
+        DECIMAL estoque_minimo
+        DECIMAL custo_unitario
+        VARCHAR status
+        TIMESTAMP created_at
+    }
+    ficha_tecnica {
+        BIGINT id PK
+        BIGINT prato_id FK,UK
+        INT rendimento
+        TEXT modo_preparo
+        TIMESTAMP created_at
+    }
+    ficha_tecnica_item {
+        BIGINT id PK
+        BIGINT ficha_tecnica_id FK
+        BIGINT ingrediente_id FK
+        DECIMAL quantidade
+        VARCHAR unidade
+        DECIMAL fator_correcao "default 1.00, >= 1.0"
+    }
+    fornecedor {
+        BIGINT id PK
+        VARCHAR razao_social
+        VARCHAR cnpj UK
+        VARCHAR telefone
+        VARCHAR email
+        VARCHAR categorias_produtos
+        VARCHAR status
+        TIMESTAMP created_at
+    }
+    fornecedor_produto {
+        BIGINT id PK
+        BIGINT fornecedor_id FK
+        BIGINT ingrediente_id FK
+        DECIMAL preco
+        VARCHAR unidade_venda
+    }
+    preco_historico {
+        BIGINT id PK
+        BIGINT fornecedor_id FK
+        BIGINT ingrediente_id FK
+        DECIMAL preco
+        VARCHAR origem "CATALOGO|COMPRA"
+        TIMESTAMP created_at
+    }
+    pedido_compra {
+        BIGINT id PK
+        BIGINT fornecedor_id FK
+        VARCHAR status "RASCUNHO|ENVIADO|RECEBIDO|CANCELADO"
+        DECIMAL valor_total
+        VARCHAR observacoes
+        BIGINT usuario_id FK
+        TIMESTAMP recebido_em
+        TIMESTAMP created_at
+    }
+    pedido_compra_item {
+        BIGINT id PK
+        BIGINT pedido_compra_id FK
+        BIGINT ingrediente_id FK
+        DECIMAL quantidade
+        DECIMAL preco_unitario
+        DECIMAL subtotal
+    }
+    pedido {
+        BIGINT id PK
+        BIGINT cliente_id FK
+        VARCHAR status "RECEBIDO..FINALIZADO|CANCELADO"
+        VARCHAR canal
+        DECIMAL valor_total
+        VARCHAR forma_pagamento
+        BOOLEAN pago
+        BOOLEAN estoque_baixado
+        VARCHAR endereco_entrega
+        VARCHAR observacoes
+        VARCHAR motivo_cancelamento
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+    pedido_item {
+        BIGINT id PK
+        BIGINT pedido_id FK
+        BIGINT prato_id FK
+        INT quantidade
+        DECIMAL preco_unitario
+        VARCHAR observacoes
+    }
+    pedido_status_historico {
+        BIGINT id PK
+        BIGINT pedido_id FK
+        VARCHAR status
+        BIGINT usuario_id FK
+        TIMESTAMP created_at
+    }
+    estoque_movimentacao {
+        BIGINT id PK
+        BIGINT ingrediente_id FK
+        VARCHAR tipo "ENTRADA|SAIDA|ESTORNO"
+        DECIMAL quantidade
+        VARCHAR motivo
+        VARCHAR lote
+        DATE validade
+        DECIMAL custo_unitario
+        VARCHAR observacao
+        BIGINT pedido_compra_id FK "nullable"
+        BIGINT pedido_id FK "nullable"
+        BIGINT usuario_id FK
+        TIMESTAMP created_at
+    }

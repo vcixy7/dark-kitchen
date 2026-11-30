@@ -1,0 +1,10 @@
+# Perfil de produção: SPRING_PROFILES_ACTIVE=prod
+# Exige JWT_SECRET, SPRING_DATASOURCE_URL/USERNAME/PASSWORD e CORS_ALLOWED_ORIGINS no ambiente.
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}
