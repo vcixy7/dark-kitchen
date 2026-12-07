@@ -8,7 +8,7 @@ import { Paginacao } from '../../shared/paginacao';
 import { StatusBadge } from '../../shared/status-badge';
 import { PedidoDetalhe } from './pedido-detalhe';
 
-/** RF-019: lista com filtros (data, status, canal) e paginação. */
+/** RF-019: lista com filtros (data e status) e paginação. Canal: todo pedido vem do site (dark kitchen). */
 @Component({
   selector: 'app-pedidos',
   imports: [CurrencyPipe, DatePipe, FormsModule, Paginacao, StatusBadge, PedidoDetalhe],
@@ -20,31 +20,22 @@ import { PedidoDetalhe } from './pedido-detalhe';
 
     <div class="card p-3 mb-3">
       <div class="row g-2 align-items-end">
-        <div class="col-6 col-md-3">
+        <div class="col-12 col-md-4">
           <label class="form-label small mb-0" for="st">Status</label>
           <select id="st" class="form-select form-select-sm" [(ngModel)]="status">
             <option [ngValue]="null">Todos</option>
             @for (s of statusLista; track s) { <option [ngValue]="s">{{ info[s].label }}</option> }
           </select>
         </div>
-        <div class="col-6 col-md-2">
-          <label class="form-label small mb-0" for="canal">Canal</label>
-          <select id="canal" class="form-select form-select-sm" [(ngModel)]="canal">
-            <option [ngValue]="null">Todos</option>
-            <option value="SITE">Site</option>
-            <option value="TELEFONE">Telefone</option>
-            <option value="BALCAO">Balcão</option>
-          </select>
-        </div>
-        <div class="col-6 col-md-2">
+        <div class="col-6 col-md-3">
           <label class="form-label small mb-0" for="di">De</label>
           <input id="di" type="date" class="form-control form-control-sm" [(ngModel)]="dataInicio" />
         </div>
-        <div class="col-6 col-md-2">
+        <div class="col-6 col-md-3">
           <label class="form-label small mb-0" for="df">Até</label>
           <input id="df" type="date" class="form-control form-control-sm" [(ngModel)]="dataFim" />
         </div>
-        <div class="col-12 col-md-3 d-flex gap-2">
+        <div class="col-12 col-md-2 d-flex gap-2">
           <button class="btn btn-sm btn-primary flex-grow-1" (click)="carregar(0)"><i class="bi bi-funnel"></i> Filtrar</button>
           <button class="btn btn-sm btn-light" (click)="limpar()">Limpar</button>
         </div>
@@ -87,7 +78,6 @@ export class PedidosPage implements OnInit {
   protected readonly info = STATUS_PEDIDO;
   protected readonly statusLista = Object.keys(STATUS_PEDIDO) as StatusPedido[];
   protected status: StatusPedido | null = null;
-  protected canal: string | null = null;
   protected dataInicio = '';
   protected dataFim = '';
 
@@ -101,7 +91,6 @@ export class PedidosPage implements OnInit {
         page,
         size: 15,
         status: this.status ? [this.status] : undefined,
-        canal: this.canal,
         dataInicio: this.dataInicio,
         dataFim: this.dataFim,
       })
@@ -110,7 +99,6 @@ export class PedidosPage implements OnInit {
 
   limpar(): void {
     this.status = null;
-    this.canal = null;
     this.dataInicio = '';
     this.dataFim = '';
     this.carregar(0);

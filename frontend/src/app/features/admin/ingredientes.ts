@@ -1,5 +1,5 @@
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { UNIDADES } from '../../core/labels';
@@ -14,7 +14,11 @@ import { Paginacao } from '../../shared/paginacao';
   imports: [CurrencyPipe, DecimalPipe, FormsModule, ReactiveFormsModule, Modal, Paginacao],
   template: `
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
-      <div><h1 class="page-title">Ingredientes</h1><div class="page-subtitle">Insumos usados nas fichas técnicas</div></div>
+      @if (!embutido()) {
+        <div><h1 class="page-title">Ingredientes</h1><div class="page-subtitle">Insumos usados nas fichas técnicas</div></div>
+      } @else {
+        <div class="small text-body-secondary">Cadastro dos insumos: nome, SKU, unidade, custo e estoque mínimo. As quantidades ficam nas abas Saldo e Movimentações.</div>
+      }
       <button class="btn btn-primary" (click)="abrir()"><i class="bi bi-plus-lg"></i> Novo ingrediente</button>
     </div>
     <div class="card p-3 mb-3">
@@ -98,6 +102,8 @@ import { Paginacao } from '../../shared/paginacao';
   `,
 })
 export class IngredientesPage implements OnInit {
+  /** true quando a tela aparece como aba dentro do Estoque. */
+  readonly embutido = input(false);
   private readonly api = inject(ApiService);
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder);

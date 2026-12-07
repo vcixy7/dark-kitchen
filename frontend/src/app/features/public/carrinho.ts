@@ -5,6 +5,7 @@ import { AuthService } from '../../core/auth.service';
 import { CarrinhoService, MAX_QTD } from '../../core/carrinho.service';
 import { ToastService } from '../../core/toast.service';
 import { ImgFallback } from '../../shared/img-fallback';
+import { foto } from '../../shared/utils';
 
 /** RF-003: carrinho com quantidade, observações, subtotal por item e total. */
 @Component({
@@ -26,7 +27,7 @@ import { ImgFallback } from '../../shared/img-fallback';
             @for (i of carrinho.itens(); track i.chave) {
               <li class="list-group-item py-3">
                 <div class="d-flex gap-3 align-items-center flex-wrap flex-sm-nowrap">
-                  <img [src]="i.fotoUrl || ''" appFallback [alt]="i.nome" class="thumb" />
+                  <img [src]="foto(i.fotoUrl, 160)" appFallback [alt]="i.nome" class="thumb" width="64" height="64" loading="lazy" />
                   <div class="flex-grow-1 min-w-0">
                     <div class="fw-semibold">{{ i.nome }}</div>
                     <div class="small text-body-secondary">{{ i.precoUnitario | currency }} cada</div>
@@ -75,6 +76,7 @@ export class CarrinhoPage {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   protected readonly max = MAX_QTD;
+  protected readonly foto = foto;
 
   /** Fluxo 8.1 passo 4: se não logado, vai pro login e volta pro checkout. */
   finalizar(): void {

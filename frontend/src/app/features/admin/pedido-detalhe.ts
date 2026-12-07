@@ -18,7 +18,7 @@ import { StatusBadge } from '../../shared/status-badge';
         <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
           <div>
             <app-status-badge [status]="p.status" />
-            <div class="small text-body-secondary mt-1">{{ p.createdAt | date: 'dd/MM/yyyy HH:mm' }} · canal {{ p.canal }}</div>
+            <div class="small text-body-secondary mt-1">{{ p.createdAt | date: 'dd/MM/yyyy HH:mm' }}</div>
           </div>
           <div class="text-end">
             <div class="fs-5 fw-bold">{{ p.valorTotal | currency }}</div>

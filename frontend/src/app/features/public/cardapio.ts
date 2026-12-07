@@ -8,6 +8,7 @@ import { CardapioItem, Categoria } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { ImgFallback } from '../../shared/img-fallback';
 import { Modal } from '../../shared/modal';
+import { foto } from '../../shared/utils';
 
 /** RF-001 (cardápio público com filtro) e RF-002 (detalhe do prato). */
 @Component({
@@ -16,9 +17,9 @@ import { Modal } from '../../shared/modal';
   template: `
     <section class="hero">
       <div class="container py-4 py-md-5">
-        <span class="badge rounded-pill hero-pill mb-3"><i class="bi bi-lightning-charge-fill"></i> Dark Kitchen · só delivery</span>
-        <h1 class="display-6 fw-bold mb-2">Comida quentinha, do fogão direto pra sua porta.</h1>
-        <p class="lead mb-0 opacity-75">Escolha, peça e acompanhe cada etapa do preparo em tempo real.</p>
+        <span class="badge rounded-pill hero-pill mb-2 mb-md-3"><i class="bi bi-lightning-charge-fill"></i> Dark Kitchen · só delivery</span>
+        <h1 class="hero-titulo fw-bold mb-2">Comida quentinha, do fogão direto pra sua porta.</h1>
+        <p class="lead mb-0 opacity-75 d-none d-sm-block">Escolha, peça e acompanhe cada etapa do preparo em tempo real.</p>
       </div>
     </section>
 
@@ -44,15 +45,16 @@ import { Modal } from '../../shared/modal';
       </div>
 
       @if (acordando()) {
-        <div class="alert alert-warning d-flex align-items-center gap-2">
-          <span class="spinner-border spinner-border-sm"></span>
-          Conectando ao servidor... na primeira visita do dia isso pode levar até 1 minuto.
+        <div class="alert alert-warning d-flex align-items-start gap-2" role="status">
+          <span class="spinner-border spinner-border-sm mt-1 flex-shrink-0"></span>
+          <span><strong>Ligando o servidor…</strong> Quando o site fica um tempo sem visitas, o servidor gratuito desliga e leva até 2 minutos
+            para voltar. Não feche a página: o cardápio aparece sozinho.</span>
         </div>
       }
       @if (carregando()) {
         <div class="row g-3">
           @for (i of [1, 2, 3, 4, 5, 6]; track i) {
-            <div class="col-12 col-sm-6 col-lg-4"><div class="card skeleton"></div></div>
+            <div class="col-12 col-sm-6 col-lg-4"><div class="card skeleton" aria-hidden="true"></div></div>
           }
         </div>
       } @else if (erro()) {
@@ -70,7 +72,8 @@ import { Modal } from '../../shared/modal';
             @for (p of grupo.itens; track p.id) {
               <div class="col-12 col-sm-6 col-lg-4">
                 <button class="card prato-card h-100 text-start w-100 p-0" (click)="abrir(p)">
-                  <img [src]="p.fotoUrl || ''" appFallback [alt]="p.nome" class="prato-img" loading="lazy" />
+                  <img [src]="foto(p.fotoUrl, 480)" appFallback [alt]="p.nome" class="prato-img" width="480" height="320"
+                       loading="lazy" decoding="async" />
                   <div class="card-body">
                     <div class="d-flex justify-content-between align-items-start gap-2">
                       <h3 class="h6 fw-bold mb-1">{{ p.nome }}</h3>
@@ -98,7 +101,7 @@ import { Modal } from '../../shared/modal';
       <app-modal [titulo]="p.nome" tamanho="lg" (fechar)="selecionado.set(null)">
         <div class="row g-3">
           <div class="col-md-6">
-            <img [src]="p.fotoUrl || ''" appFallback [alt]="p.nome" class="img-fluid rounded-3 w-100 detalhe-img" />
+            <img [src]="foto(p.fotoUrl, 900)" appFallback [alt]="p.nome" class="img-fluid rounded-3 w-100 detalhe-img" width="900" height="600" />
           </div>
           <div class="col-md-6 d-flex flex-column">
             <span class="badge text-bg-light align-self-start mb-2">{{ p.categoriaNome }}</span>
@@ -135,7 +138,20 @@ import { Modal } from '../../shared/modal';
     .chip.active { background: var(--ff-ink); color: #fff; border-color: var(--ff-ink); }
     .prato-card { overflow: hidden; transition: transform .15s ease, box-shadow .15s ease; border: 1px solid var(--ff-border); }
     .prato-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0,0,0,.08); }
-    .prato-img { width: 100%; height: 180px; object-fit: cover; background: var(--ff-red-soft); }
+    .hero-titulo { font-size: clamp(1.35rem, 5vw, 2.5rem); line-height: 1.15; }
+    .prato-card { display: flex; flex-direction: column; }
+    .prato-img { width: 100%; height: 180px; object-fit: cover; background: var(--ff-red-soft); display: block; }
+    /* Celular: lista compacta (foto à esquerda), mostra vários pratos por tela, como nos apps de delivery */
+    @media (max-width: 575.98px) {
+      .hero { padding-bottom: 2rem; }
+      .hero .container { padding-top: 1rem !important; padding-bottom: 1rem !important; }
+      .prato-card { flex-direction: row; align-items: stretch; min-height: 112px; }
+      .prato-img { width: 112px; min-width: 112px; height: auto; min-height: 112px; }
+      .prato-card .card-body { padding: .6rem .75rem; min-width: 0; }
+      .prato-card h3 { font-size: .95rem; }
+      .desc { min-height: 0; font-size: .8rem; }
+      .skeleton { height: 112px; }
+    }
     .detalhe-img { max-height: 320px; object-fit: cover; }
     .preco { font-weight: 700; color: var(--ff-red); white-space: nowrap; }
     .desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
@@ -161,6 +177,9 @@ export class CardapioPage implements OnInit {
   protected readonly qtd = signal(1);
   protected observacoes = '';
   protected readonly max = MAX_QTD;
+  protected readonly foto = foto;
+  private avisoLento: ReturnType<typeof setTimeout> | null = null;
+  private static readonly MAX_TENTATIVAS = 20; // ~3 min: cobre o "acordar" do servidor gratuito
   private debounce: ReturnType<typeof setTimeout> | null = null;
 
   protected readonly grupos = computed(() => {
@@ -185,16 +204,21 @@ export class CardapioPage implements OnInit {
     if (this.categorias().length === 0) this.carregarCategorias();
     this.carregando.set(true);
     this.erro.set(false);
+    // se a resposta demorar mais de 3 s, explica que o servidor está ligando (em vez de só "carregando")
+    if (this.avisoLento) clearTimeout(this.avisoLento);
+    this.avisoLento = setTimeout(() => this.acordando.set(true), 3000);
     this.api.cardapio({ categoriaId: this.categoriaId(), busca: this.busca() }).subscribe({
       next: (p) => {
+        if (this.avisoLento) clearTimeout(this.avisoLento);
         this.pratos.set(p.content);
         this.carregando.set(false);
         this.acordando.set(false);
         this.tentativas = 0;
       },
       error: () => {
-        // plano gratuito do Render hiberna: tenta de novo algumas vezes antes de mostrar erro
-        if (this.tentativas < 8) {
+        if (this.avisoLento) clearTimeout(this.avisoLento);
+        // plano gratuito do Render hiberna: tenta de novo por ~3 min antes de mostrar erro
+        if (this.tentativas < CardapioPage.MAX_TENTATIVAS) {
           this.tentativas++;
           this.acordando.set(true);
           setTimeout(() => this.carregar(), 8000);

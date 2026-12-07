@@ -9,6 +9,7 @@ import { ToastService } from '../../core/toast.service';
 import { FoodCostBadge } from '../../shared/food-cost-badge';
 import { ImgFallback } from '../../shared/img-fallback';
 import { Paginacao } from '../../shared/paginacao';
+import { foto } from '../../shared/utils';
 
 /** RF-010 + RF-013: lista de pratos com custo e food cost colorido. */
 @Component({
@@ -16,7 +17,7 @@ import { Paginacao } from '../../shared/paginacao';
   imports: [CurrencyPipe, FormsModule, RouterLink, Paginacao, FoodCostBadge, ImgFallback],
   template: `
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
-      <div><h1 class="page-title">Pratos & fichas técnicas</h1><div class="page-subtitle">Custo calculado pela ficha técnica · food cost: verde ≤30%, amarelo 31–35%, vermelho &gt;35%</div></div>
+      <h1 class="page-title">Pratos</h1>
       <a routerLink="/admin/pratos/novo" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Novo prato</a>
     </div>
 
@@ -46,7 +47,7 @@ import { Paginacao } from '../../shared/paginacao';
           <tbody>
             @for (p of pagina()?.content ?? []; track p.id) {
               <tr>
-                <td style="width:56px"><img [src]="p.fotoUrl || ''" appFallback alt="" class="thumb" /></td>
+                <td style="width:56px"><img [src]="foto(p.fotoUrl, 120)" appFallback alt="" class="thumb" width="44" height="44" loading="lazy" /></td>
                 <td class="fw-semibold">{{ p.nome }} <div class="small text-body-secondary fw-normal">{{ p.tempoPreparoMin }} min</div></td>
                 <td class="d-none d-md-table-cell">{{ p.categoriaNome }}</td>
                 <td class="text-end text-nowrap">{{ p.precoVenda | currency }}</td>
@@ -77,6 +78,7 @@ export class PratosPage implements OnInit {
   protected readonly pagina = signal<Page<Prato> | null>(null);
   protected readonly categorias = signal<Categoria[]>([]);
   protected readonly cor = STATUS_PRATO;
+  protected readonly foto = foto;
   protected busca = '';
   protected categoriaId: number | null = null;
   protected status: StatusPrato | null = null;

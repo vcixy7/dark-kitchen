@@ -1,0 +1,21 @@
+# O plano gratuito do Render desliga a API após 15 min sem acesso, e religar leva 1–2 min.
+# Este agendamento acessa a API a cada 10 min para ela continuar acordada.
+# (GitHub pode atrasar execuções agendadas em alguns minutos; para desligar, apague este arquivo.)
+name: Manter API acordada
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Acessar o health check da API
+        run: |
+          curl -fsS --retry 3 --retry-delay 20 --max-time 150 \
+            https://flashfood-api.onrender.com/actuator/health || echo "API ainda iniciando"

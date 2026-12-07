@@ -133,9 +133,15 @@ public class PedidoService {
     public PedidoDTO.Response cancelarPeloCliente(Long id, PedidoDTO.CancelarRequest req) {
         UsuarioAutenticado atual = SecurityUtils.usuarioAtual();
         Pedido p = doCliente(id, atual);
+        if (p.getStatus() == StatusPedido.CANCELADO) {
+            throw new BusinessException("Este pedido já foi cancelado.");
+        }
+        if (p.getStatus() == StatusPedido.FINALIZADO) {
+            throw new BusinessException("Este pedido já foi entregue e não pode ser cancelado.");
+        }
         if (!CLIENTE_PODE_CANCELAR.contains(p.getStatus())) {
-            throw new BusinessException("O pedido já está em preparo e não pode mais ser cancelado pelo app. "
-                    + "Entre em contato com o restaurante.");
+            throw new BusinessException("O pedido já está " + rotulo(p.getStatus())
+                    + " e não pode mais ser cancelado pelo site. Entre em contato com o restaurante.");
         }
         cancelarInterno(p, "Cliente: " + req.motivo().trim(), atual);
         return toResponse(p, atual);
@@ -207,8 +213,11 @@ public class PedidoService {
         UsuarioAutenticado atual = SecurityUtils.usuarioAtual();
         Pedido p = get(id);
         if (!podeCancelar(p, atual)) {
-            if (p.getStatus().isFinal()) {
-                throw new BusinessException("Pedido " + p.getStatus() + " não pode ser cancelado.");
+            if (p.getStatus() == StatusPedido.CANCELADO) {
+                throw new BusinessException("Este pedido já foi cancelado.");
+            }
+            if (p.getStatus() == StatusPedido.FINALIZADO) {
+                throw new BusinessException("Este pedido já foi entregue e não pode ser cancelado.");
             }
             throw new ForbiddenException("Após EM_PREPARO, somente GERENTE ou ADMIN podem cancelar o pedido.");
         }
@@ -238,6 +247,15 @@ public class PedidoService {
         p.setStatus(StatusPedido.CANCELADO);
         p.setMotivoCancelamento(motivo.length() > 500 ? motivo.substring(0, 500) : motivo);
         registrarHistorico(p, StatusPedido.CANCELADO, usuarioRepository.getReferenceById(atual.id()));
+    }
+
+    private static String rotulo(StatusPedido s) {
+        return switch (s) {
+            case EM_PREPARO -> "em preparo";
+            case PRONTO -> "pronto";
+            case SAIU_ENTREGA -> "a caminho";
+            default -> s.name().toLowerCase();
+        };
     }
 
     private boolean podeCancelar(Pedido p, UsuarioAutenticado u) {

@@ -17,8 +17,8 @@ const COLUNAS: StatusPedido[] = ['RECEBIDO', 'CONFIRMADO', 'EM_PREPARO', 'PRONTO
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
       <div>
         <h1 class="page-title">Cozinha</h1>
-        <div class="page-subtitle">Pedidos em andamento · atualiza sozinho a cada 10s
-          @if (atualizadoEm()) { · {{ atualizadoEm() | date: 'HH:mm:ss' }} }
+        <div class="page-subtitle">Pedidos novos aparecem sozinhos. O status só muda quando você clica no botão de cada pedido.
+          @if (atualizadoEm()) { <span class="text-nowrap">· conferido às {{ atualizadoEm() | date: 'HH:mm:ss' }}</span> }
         </div>
       </div>
       <button class="btn btn-sm btn-outline-secondary" (click)="carregar()"><i class="bi bi-arrow-clockwise"></i> Atualizar</button>

@@ -1,20 +1,22 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
+import { IngredientesPage } from './ingredientes';
 import { MOTIVO_LABEL, MOTIVOS_PERDA } from '../../core/labels';
 import { Ingrediente, MotivoMovimentacao, Movimentacao, Page, Saldo, TipoMovimentacao } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { Modal } from '../../shared/modal';
 import { Paginacao } from '../../shared/paginacao';
 
-type Aba = 'saldo' | 'alertas' | 'movimentacoes';
+type Aba = 'saldo' | 'alertas' | 'movimentacoes' | 'ingredientes';
 
 /** RF-028 a RF-033: saldo em tempo real, alertas de mínimo, saídas manuais (perdas), entradas de ajuste e movimentações. */
 @Component({
   selector: 'app-estoque',
-  imports: [CurrencyPipe, DatePipe, DecimalPipe, FormsModule, ReactiveFormsModule, RouterLink, Modal, Paginacao],
+  imports: [CurrencyPipe, DatePipe, DecimalPipe, FormsModule, ReactiveFormsModule, RouterLink, Modal, Paginacao, IngredientesPage],
   template: `
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
       <div><h1 class="page-title">Estoque</h1><div class="page-subtitle">Saldo = entradas − saídas · baixa automática ao confirmar pedidos</div></div>
@@ -29,9 +31,15 @@ type Aba = 'saldo' | 'alertas' | 'movimentacoes';
       <li class="nav-item"><button class="nav-link" [class.active]="aba() === 'alertas'" (click)="trocar('alertas')">
         Alertas @if ((alertas()?.totalElements ?? 0) > 0) { <span class="badge bg-danger ms-1">{{ alertas()!.totalElements }}</span> }</button></li>
       <li class="nav-item"><button class="nav-link" [class.active]="aba() === 'movimentacoes'" (click)="trocar('movimentacoes')">Movimentações</button></li>
+      @if (ehAdmin) {
+        <li class="nav-item"><button class="nav-link" [class.active]="aba() === 'ingredientes'" (click)="trocar('ingredientes')">
+          <i class="bi bi-basket me-1"></i>Ingredientes (cadastro)</button></li>
+      }
     </ul>
 
-    @if (aba() !== 'movimentacoes') {
+    @if (aba() === 'ingredientes') {
+      <app-ingredientes [embutido]="true" />
+    } @else if (aba() !== 'movimentacoes') {
       @if (aba() === 'saldo') {
         <div class="card p-3 mb-3"><div class="row g-2">
           <div class="col-md-8"><input class="form-control form-control-sm" placeholder="Buscar ingrediente" [(ngModel)]="busca" (keyup.enter)="carregarSaldo(0)" maxlength="60" /></div>
@@ -157,6 +165,9 @@ export class EstoquePage implements OnInit {
   private readonly fb = inject(FormBuilder);
   protected readonly Math = Math;
   protected readonly aba = signal<Aba>('saldo');
+  protected readonly ehAdmin = inject(AuthService).hasRole('ADMIN');
+  /** ?aba=ingredientes abre direto o cadastro (o antigo menu "Ingredientes" redireciona para cá). */
+  readonly abaParam = input<string>(undefined, { alias: 'aba' });
   protected readonly saldo = signal<Page<Saldo> | null>(null);
   protected readonly alertas = signal<Page<Saldo> | null>(null);
   protected readonly movs = signal<Page<Movimentacao> | null>(null);
@@ -180,6 +191,7 @@ export class EstoquePage implements OnInit {
   });
 
   ngOnInit(): void {
+    if (this.abaParam() === 'ingredientes' && this.ehAdmin) this.aba.set('ingredientes');
     this.carregarSaldo(0);
     this.carregarAlertas(0);
     this.carregarIngredientes();
@@ -188,6 +200,10 @@ export class EstoquePage implements OnInit {
   trocar(a: Aba): void {
     this.aba.set(a);
     if (a === 'movimentacoes') this.carregarMovs(0);
+    if (a === 'saldo' || a === 'alertas') {
+      this.carregarSaldo(0);
+      this.carregarAlertas(0);
+    }
   }
 
   carregarSaldo(page: number): void {

@@ -94,13 +94,7 @@ export const routes: Routes = [
         loadComponent: () => import('./features/admin/prato-form').then((m) => m.PratoFormPage),
         title: 'Editar prato · FlashFood',
       },
-      {
-        path: 'ingredientes',
-        canActivate: [roleGuard],
-        data: { roles: ['ADMIN'] },
-        loadComponent: () => import('./features/admin/ingredientes').then((m) => m.IngredientesPage),
-        title: 'Ingredientes · FlashFood',
-      },
+      { path: 'ingredientes', pathMatch: 'full', redirectTo: '/admin/estoque?aba=ingredientes' },
       {
         path: 'estoque',
         canActivate: [roleGuard],

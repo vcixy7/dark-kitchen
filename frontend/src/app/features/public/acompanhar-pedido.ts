@@ -7,10 +7,11 @@ import { FLUXO_CLIENTE, STATUS_PEDIDO } from '../../core/labels';
 import { Pedido, StatusPedido } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { ImgFallback } from '../../shared/img-fallback';
+import { foto } from '../../shared/utils';
 import { Modal } from '../../shared/modal';
 import { StatusBadge } from '../../shared/status-badge';
 
-/** RF-007: acompanhamento com timeline visual (atualiza sozinho a cada 10s). */
+/** RF-007: acompanhamento com timeline visual. A tela consulta o status a cada 10 s; quem muda o status é a cozinha. */
 @Component({
   selector: 'app-acompanhar-pedido',
   imports: [CurrencyPipe, DatePipe, RouterLink, StatusBadge, Modal, FormsModule, ImgFallback],
@@ -58,7 +59,7 @@ import { StatusBadge } from '../../shared/status-badge';
               @if (p.status === 'FINALIZADO') {
                 <div class="alert alert-success mt-3 mb-0"><i class="bi bi-check-all me-1"></i>Pedido entregue. Bom apetite!</div>
               } @else {
-                <p class="small text-body-secondary mt-3 mb-0"><i class="bi bi-arrow-repeat"></i> Esta tela se atualiza automaticamente.</p>
+                <p class="small text-body-secondary mt-3 mb-0"><i class="bi bi-bell"></i> Cada etapa aparece aqui assim que a cozinha atualizar o seu pedido. Não precisa recarregar a página.</p>
               }
             }
           </div>
@@ -69,7 +70,7 @@ import { StatusBadge } from '../../shared/status-badge';
           <ul class="list-group list-group-flush">
             @for (i of p.itens; track i.id) {
               <li class="list-group-item d-flex gap-3 align-items-center">
-                <img [src]="i.fotoUrl || ''" appFallback alt="" class="thumb" />
+                <img [src]="foto(i.fotoUrl, 120)" appFallback alt="" class="thumb" width="48" height="48" loading="lazy" />
                 <div class="flex-grow-1">
                   <div><strong>{{ i.quantidade }}x</strong> {{ i.pratoNome }}</div>
                   @if (i.observacoes) { <div class="small fst-italic text-body-secondary">{{ i.observacoes }}</div> }
@@ -98,7 +99,10 @@ import { StatusBadge } from '../../shared/status-badge';
         <textarea id="motivo" class="form-control" rows="3" maxlength="500" [(ngModel)]="motivo"></textarea>
         <div rodape>
           <button class="btn btn-light" (click)="cancelando.set(false)">Voltar</button>
-          <button class="btn btn-danger" [disabled]="motivo.trim().length < 3" (click)="cancelar()">Confirmar cancelamento</button>
+          <button class="btn btn-danger" [disabled]="motivo.trim().length < 3 || enviando()" (click)="cancelar()">
+            @if (enviando()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+            Confirmar cancelamento
+          </button>
         </div>
       </app-modal>
     }
@@ -132,6 +136,9 @@ export class AcompanharPedidoPage implements OnInit, OnDestroy {
 
   protected readonly pedido = signal<Pedido | null>(null);
   protected readonly cancelando = signal(false);
+  /** true enquanto o cancelamento está sendo enviado: evita envio duplo (toque duplo no celular). */
+  protected readonly enviando = signal(false);
+  protected readonly foto = foto;
   protected motivo = '';
   protected readonly fluxo = FLUXO_CLIENTE;
   protected readonly info = STATUS_PEDIDO;
@@ -166,9 +173,11 @@ export class AcompanharPedidoPage implements OnInit, OnDestroy {
 
   private atualizarStatus(): void {
     const p = this.pedido();
-    if (!p || p.status === 'FINALIZADO' || p.status === 'CANCELADO' || document.hidden) return;
+    if (!p || p.status === 'FINALIZADO' || p.status === 'CANCELADO' || document.hidden || this.enviando()) return;
     this.api.statusPedido(p.id, true).subscribe({
       next: (s) => {
+        // ignora a resposta se, nesse meio-tempo, o próprio cliente cancelou (evita aviso duplicado)
+        if (this.enviando() || this.pedido()?.status !== p.status) return;
         if (s.status !== p.status) {
           this.toast.info(`Pedido #${p.id}: ${STATUS_PEDIDO[s.status].label}`);
           this.carregar();
@@ -179,12 +188,21 @@ export class AcompanharPedidoPage implements OnInit, OnDestroy {
 
   cancelar(): void {
     const p = this.pedido();
-    if (!p) return;
+    if (!p || this.enviando()) return;
+    this.enviando.set(true);
     this.api.cancelarMeuPedido(p.id, this.motivo.trim()).subscribe({
       next: (r) => {
         this.pedido.set(r);
+        this.enviando.set(false);
         this.cancelando.set(false);
         this.toast.sucesso('Pedido cancelado.');
+      },
+      error: () => {
+        // ex.: a cozinha começou o preparo enquanto o cliente estava com a tela aberta.
+        // A mensagem do servidor já aparece no aviso; aqui só atualizamos a tela com o status real.
+        this.enviando.set(false);
+        this.cancelando.set(false);
+        this.carregar();
       },
     });
   }

@@ -28,7 +28,7 @@ const MENU: { secao: string; itens: MenuItem[] }[] = [
   {
     secao: 'Cardápio (dono)',
     itens: [
-      { rota: '/admin/pratos', label: 'Pratos & fichas', icone: 'bi-journal-richtext', perfis: ['ADMIN'] },
+      { rota: '/admin/pratos', label: 'Pratos', icone: 'bi-journal-richtext', perfis: ['ADMIN'] },
       { rota: '/admin/categorias', label: 'Categorias', icone: 'bi-tags', perfis: ['ADMIN'] },
     ],
   },
@@ -36,7 +36,6 @@ const MENU: { secao: string; itens: MenuItem[] }[] = [
     secao: 'Estoque & compras',
     itens: [
       { rota: '/admin/estoque', label: 'Estoque', icone: 'bi-box-seam', perfis: GESTAO, badgeAlertas: true },
-      { rota: '/admin/ingredientes', label: 'Ingredientes', icone: 'bi-basket', perfis: ['ADMIN'] },
       { rota: '/admin/fornecedores', label: 'Fornecedores', icone: 'bi-truck', perfis: GESTAO },
       { rota: '/admin/cotacao', label: 'Cotação', icone: 'bi-bar-chart-steps', perfis: GESTAO },
       { rota: '/admin/compras', label: 'Compras', icone: 'bi-cart-check', perfis: GESTAO },
