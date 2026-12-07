@@ -87,6 +87,9 @@ import { StatusBadge } from '../../shared/status-badge';
 
         @if (p.podeCancelar) {
           <button class="btn btn-outline-danger" (click)="cancelando.set(true)"><i class="bi bi-x-circle me-1"></i>Cancelar pedido</button>
+          <p class="small text-body-secondary mt-2 mb-0">Você pode cancelar até a cozinha começar o preparo.</p>
+        } @else if (p.status === 'EM_PREPARO' || p.status === 'PRONTO' || p.status === 'SAIU_ENTREGA') {
+          <p class="small text-body-secondary mb-0"><i class="bi bi-info-circle me-1"></i>O preparo já começou, então este pedido não pode mais ser cancelado.</p>
         }
       } @else {
         <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
@@ -168,7 +171,13 @@ export class AcompanharPedidoPage implements OnInit, OnDestroy {
   private carregar(): void {
     const id = Number(this.id());
     if (!Number.isInteger(id)) return;
-    this.api.meuPedido(id).subscribe({ next: (p) => this.pedido.set(p) });
+    this.api.meuPedido(id).subscribe({
+      next: (p) => {
+        this.pedido.set(p);
+        // a cozinha começou o preparo enquanto a janela de cancelamento estava aberta: fecha a janela
+        if (!p.podeCancelar && !this.enviando()) this.cancelando.set(false);
+      },
+    });
   }
 
   private atualizarStatus(): void {
