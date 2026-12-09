@@ -221,7 +221,3 @@ O sistema é de **delivery** (Dark Kitchen sem salão, SRS §1.1): não existe "
 - Erros padronizados pelo `@RestControllerAdvice`, sem stack trace; validações com Bean Validation e mensagens em pt-BR.
 - `ddl-auto=validate` (o schema é só do Flyway) e paginação com tamanho máximo em todas as listagens.
 - O front aceita só `returnUrl` interno (sem open redirect) e sanitiza o carrinho lido do `localStorage`.
-
-## 📜 Histórico
-
-A primeira versão do FlashFood (Angular + Firebase, marketplace multi-restaurante com motoboy) continua no histórico do Git. Ela foi reestruturada para a stack obrigatória do SRS (Spring Boot + Angular + PostgreSQL). Da versão antiga ficaram a identidade visual (cores, logo, cartão de login e vídeo promocional). O arquivo com logins e senhas dos restaurantes e a configuração do Firebase saíram do código.
